@@ -290,21 +290,26 @@ function cell(k, n, w){ if(!$(`[data-act="cell:${k},${n},${w}"]`)) redraw(); pan
 function aim(e){ if($('#den').hidden) panel('den'); else { $$('input.tg').forEach(x => x.classList.remove('tg')); Object.assign(dn, Den.make(), { m: dn.m, r: dn.r }); face(); } sel = null; tg = e; e.classList.add('tg'); const i = boxes().indexOf(e); Ans.one(e, spots[i] && '問題の' + spots[i].n + 'を見る'); seat(e); const f = cur === 'run' && $('#v .card table'); if(f){ const m = $('#main'), b = boxM(), r = f.getBoundingClientRect(); if(r.bottom > b.bottom || r.top < b.top) m.scrollTop += r.top - b.top - 14; } }   // 計算は、数字の表が見える所まで動かす
 const boxes = () => $$(':is(#v,#ab) label.in :is(input,select)'), toField = e => { if(e.matches('input')) return aim(e); panel(null); Ans.to('mid'); seat(e); e.focus({ preventScroll: true }); }; Ans.onShut(() => panel(null));
 // 過去問の問題文の番号（①など）と、答えの欄を結ぶ。同じ番号が何度も出るときは、問1・問2の中で、表の中のものを先に、出た順に結ぶ
-let spots = [];
+let spots = []; const QS = [...'⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇'];
 function tie(){ spots = []; const k = $('#v .kk'), p = cur.startsWith('sogo/') && setOf(); if(!k || !p || sheet().f) return; const secs = [[]], starts = Object.keys(p.g || { 0: 1 }).map(Number), used = {}, plan = [];
   for(const e of k.children){ if(e.matches('h3.big') && secs.at(-1).length) secs.push([]); secs.at(-1).push(e); }
-  p.f.forEach(([t], i) => { const g = starts.filter(x => x <= i).length - 1, sec = secs.length === starts.length ? secs[g] : secs.flat(), m = (t.match(/[①-⑳㉑-㉟㊱-㊿]/) || [])[0], q = (t.match(/^[⑴-⒇]/) || [])[0];
-    if(m){ const w = [...sec].flatMap(e => { const l = [], T = document.createTreeWalker(e, 4); while(T.nextNode()) for(const x of T.currentNode.data.matchAll(/[（［]([①-⑳㉑-㉟㊱-㊿])[）］]/g)) if(x[1] === m) l.push([T.currentNode, x.index + 1, !!e.closest('table')]); return l; }), l = w.filter(x => x[2]).length ? w.filter(x => x[2]) : w, id = g + m, n = used[id] = (used[id] ?? -1) + 1; if(l.length) return plan.push([i, m, l[Math.min(n, l.length - 1)]]); }
-    if(q){ const e = sec.filter(e => e.firstChild && e.firstChild.nodeName === 'B' && e.firstChild.textContent === q).at(-1); if(e) return spots[i] = { n: q, e }; } if(m){ const e = sec.find(e => e.textContent.includes(m)); if(e) spots[i] = { n: m, e }; } });
-  // 1つの文の中に番号が並ぶときは、後ろから切り分ける（前の位置がずれないように）
-  for(const [i, m, [t, x]] of plan.sort((a, b) => b[2][1] - a[2][1])){ if(t.data[x] !== m) continue; const r = t.splitText(x); r.splitText(1); const b = document.createElement('button'); b.className = 'mk'; b.dataset.act = 'fld:' + i; b.setAttribute('aria-label', m + 'の答えの欄へ'); r.replaceWith(b); b.append(r); spots[i] = { n: m, e: b }; }
+  const first = (e, x) => e.firstChild && e.firstChild.nodeName === 'B' && e.firstChild.textContent === x, isQ = (e, x) => first(e, x) || e.matches('h3') && e.textContent === '設問' + x, anyQ = e => QS.some(x => isQ(e, x));
+  const finds = (l, c) => l.flatMap(e => { const o = [], T = document.createTreeWalker(e, 4); while(T.nextNode()) for(const x of T.currentNode.data.matchAll(/[（［]([①-⑳㉑-㉟㊱-㊿⑴-⒇Ａ-Ｄア-カ])[）］]/g)) if(x[1] === c) o.push([T.currentNode, x.index + 1, !!e.closest('table')]); return o; });
+  p.f.forEach(([t], i) => { const g = starts.filter(x => x <= i).length - 1, sec = secs.length === starts.length ? secs[g] : secs.flat(), m = (t.match(/[①-⑳㉑-㉟㊱-㊿]/) || [])[0], c = m || (t.match(/^[⑴-⒇](?= )|[Ａ-Ｄア-カ]$/) || [])[0], q = (t.match(/^[⑴-⒇]/) || [])[0];
+    // 「⑷①」のような欄は、まず⑷の中の表の（①）、次に⑷の中の①の行、なければ、同じ問の中のほかの（①）に結ぶ
+    const k = q ? sec.findLastIndex(e => isQ(e, q)) : -1, z = k < 0 ? -1 : sec.findIndex((e, j) => j > k && anyQ(e)), own = k < 0 ? [] : sec.slice(k, z < 0 ? undefined : z);
+    if(m && own.length){ const w = finds(own, m).filter(x => x[2]); if(w.length) return plan.push([i, m, w[0]]); const e = own.find(e => first(e, m)); if(e) return spots[i] = { n: m, e }; }
+    if(c){ const w = finds(sec, c), l = w.filter(x => x[2]).length ? w.filter(x => x[2]) : w, id = g + c, n = used[id] = (used[id] ?? -1) + 1; if(l.length && (n < l.length || !q)) return plan.push([i, c, l[Math.min(n, l.length - 1)]]); }
+    if(own.length) return spots[i] = { n: q, e: own[0] }; if(m){ const e = sec.find(e => e.textContent.includes(m)); if(e) spots[i] = { n: m, e }; } });
+  // 1つの文の中に番号が並ぶときは、後ろから切り分ける（前の位置がずれないように）。かっこと番号は、別の行に分かれないようにまとめる。同じ番号の2つ目の欄（科目と金額など）は、同じ場所に結ぶ
+  const done = []; for(const [i, m, [t, x]] of plan.sort((a, b) => b[2][1] - a[2][1] || a[0] - b[0])){ const d = done.find(d => d[0] === t && d[1] === x); if(d){ spots[i] = { n: m, e: d[2] }; continue; } const r = t.splitText(x - 1); r.splitText(3); const w = document.createElement('span'), b = document.createElement('button'); w.className = 'nw'; b.className = 'mk'; b.dataset.act = 'fld:' + i; b.setAttribute('aria-label', m + 'の答えの欄へ'); r.replaceWith(w); w.append(r.data[0], b, r.data[2]); b.append(m); done.push([t, x, b]); spots[i] = { n: m, e: b }; }
   counted(); }
 // 目次に並べる見出し。問1・問2 → 【資料】など → 表の名前と、資料の中の番号、の順に段を下げる
 function toc(){ const p = cur.startsWith('sogo/') && setOf(), k = $('#v .card.intro'); if(!p || !k) return Toc.set(''); const l = [], q = !!$('#v .kk h3.big'); let deep = false, lv = '';   // lv：その資料でいちばん上の番号の段
   for(const e of k.querySelectorAll('h3,p[class^=l]')){ const t = e.textContent.replace(/\s+/g, ' ').trim();
     if(e.matches('p')){ const n = e.querySelector('b'); if(!deep || !n || lv && e.className !== lv) continue; lv = e.className; const x = e.innerHTML.split('<br>')[0].replace(/<b>.*?<\/b>/, '').replace(/<[^>]*>/g, ''); l.push({ e, t: n.textContent + ' ' + x, s: n.textContent + ' ' + x, d: q + 1 }); continue; }
-    const m = t.match(/^[【（［](.+?)[】）］]\s*(.*)$/), big = e.matches('.big'); if(big || m){ deep = !big && /資料/.test(m[1]); lv = ''; }
-    l.push(big ? { e, t, s: t.replace(/（.*/, ''), d: 0 } : m ? { e, t: (m[1] + ' ' + m[2]).trim(), s: m[1], d: +q } : { e, t, s: t, d: q + 1 }); }
+    const m = t.match(/^[【（［](.+?)[】）］]\s*(.*)$/), big = e.matches('.big'), ask = !m && /^(設問|答えること)/.test(t); if(big || m){ deep = !big && /資料/.test(m[1]); lv = ''; } if(ask) lv = '';   // 設問は、資料と同じ段に並べる
+    l.push(big ? { e, t, s: t.replace(/（.*/, ''), d: 0 } : m ? { e, t: (m[1] + ' ' + m[2]).trim(), s: m[1], d: +q } : { e, t, s: t, d: ask ? +q : q + 1 }); }
   const an = $('#an'); if(an) l.push({ e: an, t: '答え', s: '答え', d: 0 }); Toc.set(cur, l, k); }
 const counted = () => { const p = setOf(), o = S.sets[p.id] || { v: [] }; Ans.count(`${p.f.filter((_, i) => o.v[i]).length}／${p.f.length}`); };
 const sums = l => { const m = new Map(); l.filter(x => x[0] || x[1] !== '').forEach(([a, v]) => m.set(a, (m.get(a) || 0) + (+v || 0))); return m; };
