@@ -103,7 +103,7 @@ main:has(.sw){overflow-x:hidden;touch-action:pan-y pinch-zoom}
 /* 科目を選ぶ欄。電卓と同じ場所に出す */
 #pal{flex-shrink:0;max-height:62%;overflow-y:auto;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(12px + env(safe-area-inset-bottom))}#pal>div{max-width:536px;margin:0 auto}.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}#pal h2{margin:0;font-size:min(.875rem,16px);flex:1}#pal .btn{width:auto;min-height:44px;margin:0;padding:4px 12px;font-size:14px}
 .ps{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ps button{min-height:46px;border:1px solid var(--main);border-radius:10px;background:var(--soft);color:var(--main);text-align:center;font-size:min(.875rem,17px);line-height:1.35;padding:6px;overflow-wrap:anywhere}
-#v{overflow-wrap:anywhere}:is(#v,#ab) label.in input{width:min(132px,37vw);cursor:pointer;border-color:var(--main)}label.in input.ng{border:2px solid var(--ng)}label.in input.good{border:2px solid var(--main)}.card td.n{white-space:normal}.tb{font-size:min(1rem,5vw);margin-bottom:12px}.tb .m{font-size:min(.8125rem,4.2vw)}.tb td,.tb th{padding:8px 4px}.tb td.n{overflow-wrap:normal}.fe p{margin:0 0 4px}.fe:not(:empty){margin-bottom:14px}#act .row .btn{font-size:min(.9375rem,4vw)}.way b .m{display:block;white-space:normal;font-weight:400}
+#v{overflow-wrap:anywhere}:is(#v,#ab) label.in input{width:min(132px,37vw);cursor:pointer;border-color:var(--main)}:is(#v,#ab) label.in input.ng{border:2px solid var(--ng)}:is(#v,#ab) label.in input.good{border:2px solid var(--main)}.card td.n{white-space:normal}.tb{font-size:min(1rem,5vw);margin-bottom:12px}.tb .m{font-size:min(.8125rem,4.2vw)}.tb td,.tb th{padding:8px 4px}.tb td.n{overflow-wrap:normal}.fe p{margin:0 0 4px}.fe:not(:empty){margin-bottom:14px}#act .row .btn{font-size:min(.9375rem,4vw)}.way b .m{display:block;white-space:normal;font-weight:400}
 .qh{display:flex;flex-wrap:wrap;gap:0 14px}
 :is(#v,#ab) label.in input{font-size:min(1rem,17px);padding:8px}
 .nw{white-space:nowrap}
@@ -114,3 +114,4 @@ main:has(.sw){overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .kk .ks span{display:inline-block;margin:0 14px 4px 0}.kk .ks b{position:static!important;font-weight:700;margin-right:5px}
 :is(#v,#ab) .kka label.in{flex-wrap:wrap}:is(#v,#ab) .kka label.in>span{flex:1 1 7em}:is(#v,#ab) .kka label.in input,:is(#v,#ab) .kka label.in select{flex:0 1 auto;width:min(12em,100%);margin-left:auto;min-width:0}:is(#v,#ab) label.in select:disabled{color:var(--text);opacity:1}select.good{border:2px solid var(--main)}select.ng{border:2px solid var(--ng)}
 .kh{margin:18px 0 8px;font-size:1rem;font-weight:700}
+.go.tap{display:inline-flex;align-items:center;min-height:44px}
