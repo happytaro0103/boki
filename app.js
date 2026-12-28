@@ -7,7 +7,7 @@ const by = (a, id) => a.find(x => x.id === id), num = (x, lo, hi) => typeof x ==
 const dayNo = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, today = () => dayNo(Date.now());
 const shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* ---------- 中身 ---------- kind: j 仕訳・c 計算 */
-const READY = DATA.fields.filter(f => DATA.f[f.id]), UNITS = READY.flatMap(f => ['j', 'c'].flatMap(k => DATA.f[f.id][k].map(x => ({ ...x, kind: k, field: f.id })))), SETS = READY.flatMap(f => DATA.f[f.id].s.map(x => ({ ...x, field: f.id }))), PAST = DATA.past.flatMap(y => y.q.map(x => ({ ...x, y: y.id, name: y.name, src: y.src }))), ALLS = [...SETS, ...PAST], AIU = [...'あいうえおかきくけこさしすせそたちつてとなにぬねの'];
+const READY = DATA.fields.filter(f => DATA.f[f.id]), UNITS = READY.flatMap(f => ['j', 'c'].flatMap(k => DATA.f[f.id][k].map(x => ({ ...x, kind: k, field: f.id })))), SETS = READY.flatMap(f => DATA.f[f.id].s.map(x => ({ ...x, field: f.id }))), PAST = DATA.past.flatMap(y => y.q.map(x => ({ ...x, y: y.id, name: y.name, src: y.src }))), ALLS = [...SETS, ...PAST], AIU = [...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほ'];
 const KIND = { j: '仕訳', c: '計算' }, fname = id => by(DATA.fields, id).name, unitsOf = (f, k) => UNITS.filter(x => (!f || x.field === f) && (!k || x.kind === k));
 
 /* ---------- 学習記録 ----------
