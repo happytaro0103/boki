@@ -283,7 +283,8 @@ function draw(top){
   let r = Object.hasOwn(P, k) ? P[k](a, b) : null; if(!r){ h = k = 'home'; r = P.home(); history.replaceState(null, '', '#/home'); }
   if(cur && cur !== h){ pos[cur] = $('#main').scrollTop; if(trail.at(-1) !== h){ if(trail.at(-2) === h) trail.pop(); else trail.push(h); } } else if(!trail.length) trail.push(h);
   Clk.leave(cur); const same = cur === h, back = !same && !top && pos[h] && moved === 'back', y = $('#main').scrollTop; cur = h; Clk.move();
-  $('#ttl').textContent = r[0]; document.title = (k === 'home' ? '' : r[0] + '｜') + NAME; V.innerHTML = r[1]; V.className = r[3] || ''; act(r[2]); Ans.set(r[4]); panel(null); tie(); toc();
+  $('#ttl').textContent = r[0]; if(k === 'home') $('#ttl').innerHTML = `<a href="../zeirishi/">税理士試験</a> / <span>${esc(r[0])}</span>`;   // 科目の一覧へ戻る道
+  document.title = (k === 'home' ? '' : r[0] + '｜') + NAME; V.innerHTML = r[1]; V.className = r[3] || ''; act(r[2]); Ans.set(r[4]); panel(null); tie(); toc();
   $$('.wd').forEach(t => { if(t.scrollWidth > t.clientWidth + 1){ t.classList.add('mv'); t.tabIndex = 0; t.insertAdjacentHTML('beforebegin', '<p class="m mvt">表は横に動かせます →</p>'); } });
   $('#back').textContent = k === 'intro' && a ? '‹ 一覧' : '‹ 戻る'; $('#back').hidden = ['home', 'learn', 'solve', 'log'].includes(k); $('#gear').hidden = k === 'set';
   const tab = k === 'run' ? run.tab : tabOf(k, a); $$('nav a').forEach(x => x.hash === '#/' + tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
